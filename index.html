@@ -83,7 +83,6 @@
 <div class="container">
   <header>
     <h1>📦 My Storage Hub</h1>
-    <!-- ?admin ပါမှသာ ပေါ်လာမည် -->
     <button class="btn" id="adminUploadBtn" style="display: none;" onclick="openModal()">+ Upload File</button>
   </header>
 
@@ -118,11 +117,10 @@
 </div>
 
 <script>
-  const GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbxpu1C0pus6b3peHDc5C0KjQPlUf5w3II4KmQ3_LnAy6aLbGMI2xrpZXPyvYI7nqxfh/exec";
   let allData = { photo: [], video: [], app: [], other: [] };
   let currentTab = "photo";
 
-  // URL အနောက်မှာ ?admin ပါမပါ စစ်ဆေးခြင်း
   function checkAdminParam() {
     const params = new URLSearchParams(window.location.search);
     const isAdmin = params.has("admin") || window.location.search.toLowerCase().includes("admin");
@@ -134,12 +132,6 @@
   async function loadFiles() {
     const contentEl = document.getElementById("content");
     contentEl.className = "loading";
-
-    if (!GAS_URL || GAS_URL.includes("https://script.google.com/macros/s/AKfycbxpu1C0pus6b3peHDc5C0KjQPlUf5w3II4KmQ3_LnAy6aLbGMI2xrpZXPyvYI7nqxfh/exec")) {
-      contentEl.innerHTML = "GAS_URL မထည့်ရသေးပါ။ <code>index.html</code> ထဲက <code>GAS_URL</code> မှာ Google Apps Script Web App URL ထည့်ပေးပါ။";
-      return;
-    }
-
     contentEl.innerHTML = "ဖိုင်များကို ခေါ်ယူနေပါသည်...";
 
     try {
@@ -227,7 +219,6 @@
     reader.onload = async function() {
       const base64 = reader.result.split(",")[1];
       try {
-        // GAS POST မှာ text/plain သုံးမှ preflight CORS error ကင်းပါတယ်
         const res = await fetch(GAS_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
