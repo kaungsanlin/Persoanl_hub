@@ -36,7 +36,6 @@
       padding-bottom: 48px;
     }
 
-    /* User Password Gate Overlay */
     #userGate {
       position: fixed;
       inset: 0;
@@ -109,7 +108,6 @@
       margin-top: 8px;
     }
 
-    /* Main Hub */
     #hubApp {
       display: none;
     }
@@ -238,7 +236,6 @@
       padding: 0 20px;
     }
 
-    /* Hero Section */
     .hero {
       position: relative;
       text-align: center;
@@ -278,7 +275,6 @@
       border-radius: 999px;
     }
 
-    /* Overview 2x2 Grid */
     .overview-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -400,7 +396,6 @@
       font-size: 0.78rem;
     }
 
-    /* Full Category View */
     #categoryView {
       display: none;
       margin-top: 28px;
@@ -485,7 +480,6 @@
       line-height: 1.6;
     }
 
-    /* Modals */
     .modal-bg {
       display: none;
       position: fixed;
@@ -540,13 +534,6 @@
       margin-bottom: 12px;
     }
 
-    .video-box video {
-      width: 100%;
-      height: 100%;
-      display: block;
-      background: #060b14;
-    }
-
     .player-note {
       font-size: 0.8rem;
       color: var(--muted);
@@ -598,19 +585,17 @@
 </head>
 <body>
 
-  <!-- User Gate: Link ဖွင့်ချင်း Password အရင်တောင်းမည် -->
   <div id="userGate">
     <div class="gate-card">
       <div class="gate-badge">Private Hub Access</div>
       <h2>MY DIGITAL HUB</h2>
-      <p>Password ထည့်ပါ</p>
+      <p>ဆက်လက်ကြည့်ရှုရန် User Password ထည့်သွင်းပါ။</p>
       <input type="password" id="gatePasswordInput" class="gate-input" placeholder="Password ရိုက်ထည့်ပါ" onkeydown="if(event.key==='Enter') unlockHub()">
       <button class="btn btn-teal" style="width:100%;" onclick="unlockHub()">ဝင်ရောက်မည်</button>
       <div id="gateError"></div>
     </div>
   </div>
 
-  <!-- Main Digital Hub -->
   <div id="hubApp">
     <header class="topbar">
       <div class="topbar-inner">
@@ -635,10 +620,9 @@
     </header>
 
     <main class="container">
-      <!-- Hero Section -->
       <section class="hero">
         <h1>WELCOME TO MY DIGITAL SPACE</h1>
-        <p>A personal hub for photos, videos, mobile &amp; web apps, and useful files with instant access and downloads.</p>
+        <p>A personal hub for photos, videos, mobile & web apps, and useful files with instant access and downloads.</p>
         <div class="hero-cta">
           <button class="btn btn-teal" onclick="openCategory('photo')">Explore Work</button>
           <button class="btn btn-ghost" onclick="openCategory('app')">View App Store</button>
@@ -646,9 +630,7 @@
         <div class="floating-chip">Photos · Videos · Apps · Other</div>
       </section>
 
-      <!-- 2x2 Category Cards (Home Overview) -->
       <section id="overviewSection" class="overview-grid">
-        <!-- PHOTOS -->
         <div class="section-card">
           <div class="section-head">
             <div class="section-title"><span>📷</span><span>PHOTOS</span></div>
@@ -664,7 +646,6 @@
           </div>
         </div>
 
-        <!-- VIDEOS -->
         <div class="section-card">
           <div class="section-head">
             <div class="section-title"><span>🎬</span><span>VIDEOS</span></div>
@@ -676,11 +657,10 @@
           <div class="mini-grid" id="preview-video"></div>
           <div class="section-foot">
             <span id="count-video">0 files</span>
-            <button class="link-action" onclick="openCategory('video')">Watch &amp; Download →</button>
+            <button class="link-action" onclick="openCategory('video')">Watch & Download →</button>
           </div>
         </div>
 
-        <!-- APPS -->
         <div class="section-card">
           <div class="section-head">
             <div class="section-title"><span>📱</span><span>APPS</span></div>
@@ -692,11 +672,10 @@
           <div class="mini-grid" id="preview-app"></div>
           <div class="section-foot">
             <span id="count-app">0 files</span>
-            <button class="link-action" onclick="openCategory('app')">Download &amp; Try →</button>
+            <button class="link-action" onclick="openCategory('app')">Download & Try →</button>
           </div>
         </div>
 
-        <!-- OTHER -->
         <div class="section-card">
           <div class="section-head">
             <div class="section-title"><span>📁</span><span>OTHER</span></div>
@@ -713,7 +692,6 @@
         </div>
       </section>
 
-      <!-- Single Category Detailed View -->
       <section id="categoryView">
         <div class="cat-header">
           <h2 id="categoryTitle">Photos</h2>
@@ -732,10 +710,10 @@
         <button class="btn btn-ghost" onclick="closeVideoPlayer()">✕ ပိတ်မည်</button>
       </div>
       <div class="video-box">
-        <video id="hubVideoElement" controls playsinline preload="metadata"></video>
+        <iframe id="hubVideoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0;display:block;background:#060b14;"></iframe>
       </div>
       <div class="player-note">
-        ဗီဒီယို ဖွင့်မရသေးပါက Google Drive ဘက်က playback processing လုပ်နေဆဲ ဖြစ်နိုင်ပါသည်[span_4](start_span)[span_4](end_span)။ <b>Download</b> နှိပ်ပြီး ချက်ချင်း ဆွဲကြည့်နိုင်သလို Drive ထဲတွင်လည်း ဖွင့်ကြည့်နိုင်ပါသည်[span_5](start_span)[span_5](end_span)။
+        Google Drive ဘက်က ဗီဒီယိုကို process လုပ်နေဆဲဆိုရင် ခဏစောင့်ပြီးမှ ပြန်ဖွင့်ပါ[cite: 8]။ ချက်ချင်းကြည့်လိုပါက <b>Download</b> နှိပ်ပြီး ဖုန်း/ကွန်ပျူတာထဲ ဆွဲကြည့်နိုင်ပါသည်[cite: 8]။
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <a id="playerDownloadBtn" href="#" class="btn btn-teal">Download</a>
@@ -783,10 +761,7 @@
   </div>
 
   <script>
-    // 1) Link ဖွင့်ချင်း User တွေဆီက တောင်းမယ့် Password
     const USER_ACCESS_PASSWORD = "3624";
-
-    // 2) Google Apps Script Web App URL
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwaopbeYDBwQo63PPH2303fuMRD8mlzlliS9E-MgFmQqgYs1c3UGxQbAsDqCdk_XE533w/exec";
 
     const SESSION_KEY = "mydigitalhub_unlocked_v1";
@@ -920,31 +895,37 @@
       });
     }
 
+    function getDrivePreviewUrl(item) {
+      if (item && item.id) {
+        return "https://drive.google.com/file/d/" + item.id + "/preview";
+      }
+      if (item && item.viewUrl) {
+        return item.viewUrl.replace("/view", "/preview");
+      }
+      return "";
+    }
+
     function openVideoPlayerByIndex(index) {
       const videoItem = (allData.video || [])[index];
       if (!videoItem) return;
-      openVideoPlayer(videoItem.name, videoItem.downloadUrl, videoItem.viewUrl);
+      openVideoPlayer(videoItem.name, getDrivePreviewUrl(videoItem), videoItem.downloadUrl, videoItem.viewUrl);
     }
 
-    function openVideoPlayer(name, streamOrDownloadUrl, viewUrl) {
+    function openVideoPlayer(name, previewUrl, downloadUrl, viewUrl) {
       const modal = document.getElementById("videoPlayerModal");
-      const videoEl = document.getElementById("hubVideoElement");
+      const frameEl = document.getElementById("hubVideoFrame");
       document.getElementById("playerTitle").innerText = name;
-      document.getElementById("playerDownloadBtn").href = streamOrDownloadUrl;
+      document.getElementById("playerDownloadBtn").href = downloadUrl;
       document.getElementById("playerDriveBtn").href = viewUrl;
 
-      videoEl.pause();
-      videoEl.src = streamOrDownloadUrl;
-      videoEl.load();
+      frameEl.src = previewUrl;
       modal.style.display = "flex";
     }
 
     function closeVideoPlayer() {
-      const videoEl = document.getElementById("hubVideoElement");
-      if (videoEl) {
-        videoEl.pause();
-        videoEl.removeAttribute("src");
-        videoEl.load();
+      const frameEl = document.getElementById("hubVideoFrame");
+      if (frameEl) {
+        frameEl.src = "";
       }
       document.getElementById("videoPlayerModal").style.display = "none";
     }
@@ -991,7 +972,6 @@
       }).join("") + `</div>`;
     }
 
-    /* Upload Modal & Multi-file Upload */
     function openUploadModal() {
       document.getElementById("uploadModal").style.display = "flex";
     }
@@ -1091,7 +1071,6 @@
       closeBtn.disabled = false;
     }
 
-    /* Delete Modal */
     function openDeleteModal(fileId, fileName) {
       pendingDeleteId = fileId;
       document.getElementById("deleteTargetName").innerText = "ဖျက်မည့်ဖိုင်: " + fileName;
@@ -1149,7 +1128,6 @@
       }
     }
 
-    // Init
     checkAdminFlag();
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       showHubAfterUnlock();
