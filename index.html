@@ -3,254 +3,1054 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Storage Hub</title>
+  <title>MY DIGITAL HUB</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: rgba(30, 41, 59, 0.75);
-      --border: rgba(255, 255, 255, 0.1);
-      --accent: #38bdf8;
-      --text: #f1f5f9;
+      --bg-top: #091322;
+      --bg-bottom: #060b14;
+      --surface: rgba(20, 31, 49, 0.82);
+      --surface-soft: rgba(30, 44, 68, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --teal: #14b8a6;
+      --teal-glow: rgba(20, 184, 166, 0.28);
+      --indigo: #6366f1;
+      --danger: #ef4444;
+      --text: #f8fafc;
       --muted: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
-    .container { max-width: 1000px; margin: 0 auto; }
 
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    header h1 { font-size: 1.5rem; color: var(--accent); letter-spacing: 0.5px; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(20, 184, 166, 0.12), transparent 36%),
+        radial-gradient(circle at 82% 20%, rgba(99, 102, 241, 0.14), transparent 40%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      padding-bottom: 48px;
+    }
+
+    /* User Password Gate Overlay */
+    #userGate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 10, 18, 0.94);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .gate-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #5eead4;
+      background: rgba(20, 184, 166, 0.12);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .gate-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+
+    .gate-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(6, 11, 20, 0.85);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .gate-input:focus {
+      border-color: var(--teal);
+    }
+
+    #gateError {
+      min-height: 20px;
+      font-size: 0.84rem;
+      color: #f87171;
+      margin-top: 8px;
+    }
+
+    /* Main Hub (Hidden until unlocked) */
+    #hubApp {
+      display: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 19, 34, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.8px;
+      color: #f8fafc;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--teal), var(--indigo));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      border-bottom: 2px solid var(--teal);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
     .btn {
-      background: var(--accent); color: #0f172a; border: none; padding: 8px 16px;
-      border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none;
-      display: inline-block; font-size: 0.9rem; transition: 0.2s;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s ease;
     }
-    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
 
-    .tabs {
-      display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px;
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
     }
-    .tab {
-      padding: 10px 20px; border-radius: 10px; background: var(--card);
-      border: 1px solid var(--border); color: var(--muted); cursor: pointer;
-      white-space: nowrap; font-weight: 500; transition: 0.2s;
-    }
-    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
 
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; backdrop-filter: blur(10px); display: flex; flex-direction: column;
-    }
-    .thumb {
-      width: 100%; height: 150px; object-fit: cover; background: #1e293b;
-      display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
-    }
-    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .file-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; word-break: break-all; }
-    .file-size { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
-    .actions { display: flex; gap: 8px; }
-    .actions a { flex: 1; text-align: center; padding: 6px; font-size: 0.8rem; }
 
-    /* Upload Modal */
+    .btn-teal {
+      background: var(--teal);
+      color: #041312;
+      box-shadow: 0 8px 24px var(--teal-glow);
+    }
+
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 52px 16px 40px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4.2vw, 3rem);
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .floating-chip {
+      display: inline-block;
+      margin-top: 18px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Overview 2x2 Grid */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .mini-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .mini-tile {
+      background: rgba(11, 19, 34, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .mini-tile:hover {
+      border-color: rgba(20, 184, 166, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .mini-thumb {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      background: #131f35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .mini-label {
+      padding: 7px 8px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .link-action {
+      color: #5eead4;
+      font-weight: 600;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    /* Full Category View */
+    #categoryView {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .file-thumb {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      background: #131f35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+    }
+
+    .file-body {
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      word-break: break-all;
+      margin-bottom: 4px;
+    }
+
+    .file-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .file-actions .btn {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 0.76rem;
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      line-height: 1.6;
+    }
+
+    /* Modals */
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(3, 7, 15, 0.78);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
+
     .modal {
-      background: #1e293b; border: 1px solid var(--border); border-radius: 14px;
-      padding: 24px; width: 100%; max-width: 400px;
+      width: 100%;
+      max-width: 430px;
+      background: #132036;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
     }
-    .modal h2 { margin-bottom: 16px; font-size: 1.2rem; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    .form-group input {
-      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text);
+
+    .modal h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
     }
-    #statusMsg { margin-top: 10px; font-size: 0.85rem; text-align: center; }
-    .loading { text-align: center; padding: 40px; color: var(--muted); line-height: 1.6; }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #091220;
+      color: var(--text);
+    }
+
+    .selected-files {
+      margin-top: 8px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .modal-msg {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      text-align: center;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>📦 My Storage Hub</h1>
-    <button class="btn" id="adminUploadBtn" style="display: none;" onclick="openModal()">+ Upload File</button>
-  </header>
-
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('photo', this)">🖼️ Photos</button>
-    <button class="tab" onclick="switchTab('video', this)">🎬 Videos</button>
-    <button class="tab" onclick="switchTab('app', this)">📱 Apps</button>
-    <button class="tab" onclick="switchTab('other', this)">📁 Others</button>
+  <!-- User Gate: Link ဖွင့်ချင်း Password အရင်တောင်းမည် -->
+  <div id="userGate">
+    <div class="gate-card">
+      <div class="gate-badge">Private Hub Access</div>
+      <h2>MY DIGITAL HUB</h2>
+      <p>ဆက်လက်ကြည့်ရှုရန် User Password ထည့်သွင်းပါ။</p>
+      <input type="password" id="gatePasswordInput" class="gate-input" placeholder="Password ရိုက်ထည့်ပါ" onkeydown="if(event.key==='Enter') unlockHub()">
+      <button class="btn btn-teal" style="width:100%;" onclick="unlockHub()">ဝင်ရောက်မည်</button>
+      <div id="gateError"></div>
+    </div>
   </div>
 
-  <div id="content" class="loading">ဖိုင်များကို ခေါ်ယူနေပါသည်...</div>
-</div>
+  <!-- Main Digital Hub -->
+  <div id="hubApp">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" onclick="showOverview()">
+          <span class="brand-icon">◈</span>
+          <span>MY DIGITAL HUB</span>
+        </div>
 
-<!-- Admin Upload Modal -->
-<div class="modal-bg" id="uploadModal">
-  <div class="modal">
-    <h2>ဖိုင်အသစ်တင်ရန် (Auto-Folder)</h2>
-    <div class="form-group">
-      <label>Admin Password</label>
-      <input type="password" id="adminPass" placeholder="Password ထည့်ပါ">
-    </div>
-    <div class="form-group">
-      <label>ဖိုင်ရွေးပါ (Photo / Video / APK / Other)</label>
-      <input type="file" id="fileInput">
-    </div>
-    <div style="display:flex; gap:8px; margin-top:16px;">
-      <button class="btn" style="flex:1" id="uploadBtn" onclick="uploadFile()">Upload</button>
-      <button class="btn btn-outline" onclick="closeModal()">ပိတ်မည်</button>
-    </div>
-    <div id="statusMsg"></div>
-  </div>
-</div>
+        <nav class="nav-links">
+          <button class="nav-link active" id="nav-home" onclick="showOverview()">Home</button>
+          <button class="nav-link" id="nav-photo" onclick="openCategory('photo')">Photos</button>
+          <button class="nav-link" id="nav-video" onclick="openCategory('video')">Videos</button>
+          <button class="nav-link" id="nav-app" onclick="openCategory('app')">Apps</button>
+          <button class="nav-link" id="nav-other" onclick="openCategory('other')">Other</button>
+        </nav>
 
-<script>
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbxtO7q3MCdhv6cByi8IpA4mY8fjYq_i_lcNsD5nctzXH7uRSM8YtAjHsZuQYkBix6m1ew/exec";
-  let allData = { photo: [], video: [], app: [], other: [] };
-  let currentTab = "photo";
+        <div class="top-actions">
+          <button class="btn btn-teal" id="adminUploadBtn" style="display:none;" onclick="openUploadModal()">+ Upload Files</button>
+          <button class="btn btn-ghost" onclick="lockHub()">Lock</button>
+        </div>
+      </div>
+    </header>
 
-  function checkAdminParam() {
-    const params = new URLSearchParams(window.location.search);
-    const isAdmin = params.has("admin") || window.location.search.toLowerCase().includes("admin");
-    if (isAdmin) {
-      document.getElementById("adminUploadBtn").style.display = "inline-block";
-    }
-  }
+    <main class="container">
+      <!-- Hero Section matching reference layout -->
+      <section class="hero">
+        <h1>WELCOME TO MY DIGITAL SPACE</h1>
+        <p>A personal hub for photos, videos, mobile & web apps, and useful files with instant access and downloads.</p>
+        <div class="hero-cta">
+          <button class="btn btn-teal" onclick="openCategory('photo')">Explore Work</button>
+          <button class="btn btn-ghost" onclick="openCategory('app')">View App Store</button>
+        </div>
+        <div class="floating-chip">Photos · Videos · Apps · Other</div>
+      </section>
 
-  async function loadFiles() {
-    const contentEl = document.getElementById("content");
-    contentEl.className = "loading";
-    contentEl.innerHTML = "ဖိုင်များကို ခေါ်ယူနေပါသည်...";
-
-    try {
-      const res = await fetch(GAS_URL, { method: "GET", redirect: "follow" });
-      if (!res.ok) {
-        throw new Error("HTTP Status: " + res.status);
-      }
-      const text = await res.text();
-      allData = JSON.parse(text);
-      renderTab();
-    } catch (err) {
-      contentEl.innerHTML = `
-        ဖိုင်များ ခေါ်မရပါ။ (${err.message})<br>
-        1) Google Apps Script ကို <b>Who has access: Anyone</b> နဲ့ Deploy လုပ်ထားရဲ့လား စစ်ပါ။<br>
-        2) Apps Script ကုဒ် ပြင်ပြီးတိုင်း <b>Deploy > New deployment</b> နဲ့ Version အသစ် ထွက်ထားရဲ့လား စစ်ပါ။
-      `;
-    }
-  }
-
-  function switchTab(tab, btn) {
-    currentTab = tab;
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    btn.classList.add("active");
-    renderTab();
-  }
-
-  function renderTab() {
-    const container = document.getElementById("content");
-    const items = allData[currentTab] || [];
-
-    if (items.length === 0) {
-      container.className = "loading";
-      container.innerHTML = "ဒီ Folder ထဲမှာ ဖိုင်မရှိသေးပါ။";
-      return;
-    }
-
-    container.className = "grid";
-    container.innerHTML = items.map(item => {
-      let preview = `<div class="thumb">${currentTab === 'video' ? '🎬' : currentTab === 'app' ? '📱' : '📁'}</div>`;
-      if (currentTab === 'photo') {
-        preview = `<img class="thumb" src="${item.thumbUrl}" alt="${item.name}" loading="lazy">`;
-      }
-      return `
-        <div class="card">
-          ${preview}
-          <div class="card-body">
-            <div>
-              <div class="file-name">${item.name}</div>
-              <div class="file-size">${item.size}</div>
-            </div>
-            <div class="actions">
-              <a href="${item.viewUrl}" target="_blank" class="btn btn-outline">ကြည့်မည်</a>
-              <a href="${item.downloadUrl}" class="btn">Download</a>
+      <!-- 2x2 Category Cards (Home Overview) -->
+      <section id="overviewSection" class="overview-grid">
+        <!-- PHOTOS -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title"><span>📷</span><span>PHOTOS</span></div>
+            <div class="pills">
+              <span class="pill">Gallery</span>
+              <span class="pill">Snapshots</span>
             </div>
           </div>
+          <div class="mini-grid" id="preview-photo"></div>
+          <div class="section-foot">
+            <span id="count-photo">0 files</span>
+            <button class="link-action" onclick="openCategory('photo')">View All Photos →</button>
+          </div>
         </div>
-      `;
-    }).join("");
-  }
 
-  function openModal() { document.getElementById("uploadModal").style.display = "flex"; }
-  function closeModal() {
-    document.getElementById("uploadModal").style.display = "none";
-    document.getElementById("statusMsg").innerText = "";
-  }
+        <!-- VIDEOS -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title"><span>🎬</span><span>VIDEOS</span></div>
+            <div class="pills">
+              <span class="pill">Clips</span>
+              <span class="pill">Media</span>
+            </div>
+          </div>
+          <div class="mini-grid" id="preview-video"></div>
+          <div class="section-foot">
+            <span id="count-video">0 files</span>
+            <button class="link-action" onclick="openCategory('video')">Watch & Download →</button>
+          </div>
+        </div>
 
-  async function uploadFile() {
-    const pass = document.getElementById("adminPass").value;
-    const fileInput = document.getElementById("fileInput");
-    const file = fileInput.files[0];
-    const status = document.getElementById("statusMsg");
-    const btn = document.getElementById("uploadBtn");
+        <!-- APPS -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title"><span>📱</span><span>APPS</span></div>
+            <div class="pills">
+              <span class="pill">APK</span>
+              <span class="pill">Tools</span>
+            </div>
+          </div>
+          <div class="mini-grid" id="preview-app"></div>
+          <div class="section-foot">
+            <span id="count-app">0 files</span>
+            <button class="link-action" onclick="openCategory('app')">Download & Try →</button>
+          </div>
+        </div>
 
-    if (!pass || !file) {
-      status.style.color = "#f87171";
-      status.innerText = "Password နဲ့ ဖိုင်ကို ပြည့်စုံအောင် ရွေးပါ။";
-      return;
+        <!-- OTHER -->
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title"><span>📁</span><span>OTHER</span></div>
+            <div class="pills">
+              <span class="pill">Docs</span>
+              <span class="pill">Extras</span>
+            </div>
+          </div>
+          <div class="mini-grid" id="preview-other"></div>
+          <div class="section-foot">
+            <span id="count-other">0 files</span>
+            <button class="link-action" onclick="openCategory('other')">Browse Files →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Single Category Detailed View -->
+      <section id="categoryView">
+        <div class="cat-header">
+          <h2 id="categoryTitle">Photos</h2>
+          <button class="btn btn-ghost" onclick="showOverview()">← Home Overview</button>
+        </div>
+        <div id="categoryContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Admin Multi-Upload Modal -->
+  <div class="modal-bg" id="uploadModal">
+    <div class="modal">
+      <h2>ဖိုင်များ တစ်ခါတည်း တင်ရန် (Auto-Folder)</h2>
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" id="adminPass" placeholder="Admin Password ထည့်ပါ">
+      </div>
+      <div class="field">
+        <label>ဖိုင်များ ရွေးပါ (Photo / Video / APK / Other)</label>
+        <input type="file" id="fileInput" multiple onchange="renderSelectedFiles()">
+        <div class="selected-files" id="selectedFilesList"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-teal" style="flex:1;" id="uploadAllBtn" onclick="uploadAllFiles()">Upload All</button>
+        <button class="btn btn-ghost" id="closeUploadBtn" onclick="closeUploadModal()">ပိတ်မည်</button>
+      </div>
+      <div class="modal-msg" id="uploadStatus"></div>
+    </div>
+  </div>
+
+  <!-- Admin Delete Modal -->
+  <div class="modal-bg" id="deleteModal">
+    <div class="modal">
+      <h2>ဖိုင်ဖျက်ရန်</h2>
+      <p id="deleteTargetName" style="font-size:0.88rem; color:var(--muted); margin-bottom:14px; word-break:break-all;"></p>
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" id="deleteAdminPass" placeholder="Admin Password ထည့်ပါ">
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-danger" style="flex:1;" id="confirmDeleteBtn" onclick="confirmDeleteFile()">ဖျက်မည်</button>
+        <button class="btn btn-ghost" onclick="closeDeleteModal()">မလုပ်တော့ပါ</button>
+      </div>
+      <div class="modal-msg" id="deleteStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    // 1) Link ဖွင့်ချင်း User တွေဆီက တောင်းမယ့် Password (ကိုယ်ကြိုက်တဲ့ password ပြောင်းပါ)
+    const USER_ACCESS_PASSWORD = "36224";
+
+    // 2) Google Apps Script Web App URL
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwaopbeYDBwQo63PPH2303fuMRD8mlzlliS9E-MgFmQqgYs1c3UGxQbAsDqCdk_XE533w/exec";
+
+    const SESSION_KEY = "mydigitalhub_unlocked_v1";
+    let allData = { photo: [], video: [], app: [], other: [] };
+    let activeCategory = null;
+    let isAdmin = false;
+    let pendingDeleteId = null;
+
+    const CATEGORY_META = {
+      photo: { title: "📷 Photos", icon: "🖼️" },
+      video: { title: "🎬 Videos", icon: "🎬" },
+      app:   { title: "📱 Apps",   icon: "📱" },
+      other: { title: "📁 Other",  icon: "📁" }
+    };
+
+    function checkAdminFlag() {
+      const params = new URLSearchParams(window.location.search);
+      isAdmin = params.has("admin") || window.location.search.toLowerCase().includes("admin");
+      if (isAdmin) {
+        document.getElementById("adminUploadBtn").style.display = "inline-flex";
+      }
     }
 
-    btn.disabled = true;
-    status.style.color = "#38bdf8";
-    status.innerText = "တင်နေပါသည်... ခဏစောင့်ပါ။";
+    function unlockHub() {
+      const input = document.getElementById("gatePasswordInput");
+      const errEl = document.getElementById("gateError");
+      if (input.value === USER_ACCESS_PASSWORD) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        errEl.innerText = "";
+        showHubAfterUnlock();
+      } else {
+        errEl.innerText = "Password မှားနေပါသည်။ ထပ်စမ်းကြည့်ပါ။";
+      }
+    }
 
-    const reader = new FileReader();
-    reader.onload = async function() {
-      const base64 = reader.result.split(",")[1];
+    function lockHub() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("hubApp").style.display = "none";
+      document.getElementById("gatePasswordInput").value = "";
+      document.getElementById("userGate").style.display = "flex";
+    }
+
+    function showHubAfterUnlock() {
+      document.getElementById("userGate").style.display = "none";
+      document.getElementById("hubApp").style.display = "block";
+      loadFiles();
+    }
+
+    function setActiveNav(key) {
+      document.querySelectorAll(".nav-link").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById("nav-" + key);
+      if (target) target.classList.add("active");
+    }
+
+    function showOverview() {
+      activeCategory = null;
+      setActiveNav("home");
+      document.getElementById("categoryView").style.display = "none";
+      document.getElementById("overviewSection").style.display = "grid";
+      renderOverviewPreviews();
+    }
+
+    function openCategory(cat) {
+      activeCategory = cat;
+      setActiveNav(cat);
+      document.getElementById("overviewSection").style.display = "none";
+      document.getElementById("categoryView").style.display = "block";
+      document.getElementById("categoryTitle").innerText = CATEGORY_META[cat].title;
+      renderCategoryList(cat);
+    }
+
+    async function loadFiles() {
+      if (activeCategory) {
+        const box = document.getElementById("categoryContent");
+        box.innerHTML = `<div class="status-box">ဖိုင်များကို ခေါ်ယူနေပါသည်...</div>`;
+      }
+
+      try {
+        const res = await fetch(GAS_URL, { method: "GET", redirect: "follow" });
+        if (!res.ok) throw new Error("HTTP Status: " + res.status);
+        const text = await res.text();
+        allData = JSON.parse(text);
+        renderOverviewPreviews();
+        if (activeCategory) {
+          renderCategoryList(activeCategory);
+        }
+      } catch (err) {
+        const msg = `
+          ဖိုင်များ ခေါ်မရပါ။ (${err.message})<br>
+          Google Apps Script ကို <b>Who has access: Anyone</b> နဲ့ Deploy လုပ်ထားရဲ့လား စစ်ဆေးပါ။
+        `;
+        if (activeCategory) {
+          document.getElementById("categoryContent").innerHTML = `<div class="status-box">${msg}</div>`;
+        }
+      }
+    }
+
+    function renderOverviewPreviews() {
+      ["photo", "video", "app", "other"].forEach(cat => {
+        const items = allData[cat] || [];
+        const countEl = document.getElementById("count-" + cat);
+        const gridEl = document.getElementById("preview-" + cat);
+        countEl.innerText = `${items.length} ${items.length === 1 ? "file" : "files"}`;
+
+        const slots = items.slice(0, 4);
+        if (slots.length === 0) {
+          gridEl.innerHTML = Array.from({ length: 4 }, () => `
+            <div class="mini-tile" onclick="openCategory('${cat}')">
+              <div class="mini-thumb">${CATEGORY_META[cat].icon}</div>
+              <div class="mini-label">Empty</div>
+            </div>
+          `).join("");
+          return;
+        }
+
+        gridEl.innerHTML = slots.map(item => {
+          const thumbHtml = cat === "photo"
+            ? `<img class="mini-thumb" src="${item.thumbUrl}" alt="${item.name}" loading="lazy">`
+            : `<div class="mini-thumb">${CATEGORY_META[cat].icon}</div>`;
+          return `
+            <div class="mini-tile" onclick="openCategory('${cat}')">
+              ${thumbHtml}
+              <div class="mini-label">${item.name}</div>
+            </div>
+          `;
+        }).join("");
+      });
+    }
+
+    function renderCategoryList(cat) {
+      const container = document.getElementById("categoryContent");
+      const items = allData[cat] || [];
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="status-box">ဒီ Folder ထဲမှာ ဖိုင်မရှိသေးပါ။</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="files-grid">` + items.map(item => {
+        const thumbHtml = cat === "photo"
+          ? `<img class="file-thumb" src="${item.thumbUrl}" alt="${item.name}" loading="lazy">`
+          : `<div class="file-thumb">${CATEGORY_META[cat].icon}</div>`;
+
+        const safeName = encodeURIComponent(item.name);
+        const delBtn = isAdmin
+          ? `<button class="btn btn-danger" onclick="openDeleteModal('${item.id}', decodeURIComponent('${safeName}'))">ဖျက်မည်</button>`
+          : "";
+
+        return `
+          <div class="file-card">
+            ${thumbHtml}
+            <div class="file-body">
+              <div>
+                <div class="file-name">${item.name}</div>
+                <div class="file-meta">${item.size || ""}</div>
+              </div>
+              <div class="file-actions">
+                <a href="${item.viewUrl}" target="_blank" class="btn btn-ghost">ကြည့်မည်</a>
+                <a href="${item.downloadUrl}" class="btn btn-teal">Download</a>
+                ${delBtn}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    /* Upload Modal & Multi-file Upload */
+    function openUploadModal() {
+      document.getElementById("uploadModal").style.display = "flex";
+    }
+
+    function closeUploadModal() {
+      document.getElementById("uploadModal").style.display = "none";
+      document.getElementById("uploadStatus").innerText = "";
+      document.getElementById("selectedFilesList").innerText = "";
+    }
+
+    function renderSelectedFiles() {
+      const files = Array.from(document.getElementById("fileInput").files || []);
+      const listEl = document.getElementById("selectedFilesList");
+      if (files.length === 0) {
+        listEl.innerText = "";
+        return;
+      }
+      listEl.innerHTML = `ရွေးထားသော ဖိုင် (${files.length} ခု):<br>` +
+        files.map((f, idx) => `${idx + 1}. ${f.name}`).join("<br>");
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = () => reject(new Error("ဖိုင်ဖတ်မရပါ: " + file.name));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadSingle(pass, file) {
+      const base64 = await fileToBase64(file);
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          password: pass,
+          name: file.name,
+          mimeType: file.type,
+          base64: base64
+        })
+      });
+      return await res.json();
+    }
+
+    async function uploadAllFiles() {
+      const pass = document.getElementById("adminPass").value;
+      const input = document.getElementById("fileInput");
+      const files = Array.from(input.files || []);
+      const statusEl = document.getElementById("uploadStatus");
+      const uploadBtn = document.getElementById("uploadAllBtn");
+      const closeBtn = document.getElementById("closeUploadBtn");
+
+      if (!pass || files.length === 0) {
+        statusEl.style.color = "#f87171";
+        statusEl.innerText = "Admin Password နဲ့ ဖိုင်အနည်းဆုံး တစ်ခု ရွေးပါ။";
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      closeBtn.disabled = true;
+
+      let okCount = 0;
+      let errList = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        statusEl.style.color = "#5eead4";
+        statusEl.innerText = `တင်နေပါသည် (${i + 1}/${files.length}): ${f.name}`;
+        try {
+          const result = await uploadSingle(pass, f);
+          if (result.status === "success") {
+            okCount++;
+          } else {
+            errList.push(`${f.name}: ${result.message}`);
+          }
+        } catch (e) {
+          errList.push(`${f.name}: တင်မရပါ`);
+        }
+      }
+
+      if (okCount > 0) {
+        await loadFiles();
+      }
+
+      if (errList.length === 0) {
+        statusEl.style.color = "#4ade80";
+        statusEl.innerText = `ဖိုင် ${okCount} ခုစလုံး သက်ဆိုင်ရာ Folder များထဲ ရောက်သွားပါပြီ။`;
+        input.value = "";
+        document.getElementById("selectedFilesList").innerText = "";
+      } else {
+        statusEl.style.color = "#f87171";
+        statusEl.innerHTML = `အောင်မြင်: ${okCount} ခု | မအောင်မြင်: ${errList.length} ခု<br>` + errList.join("<br>");
+      }
+
+      uploadBtn.disabled = false;
+      closeBtn.disabled = false;
+    }
+
+    /* Delete Modal */
+    function openDeleteModal(fileId, fileName) {
+      pendingDeleteId = fileId;
+      document.getElementById("deleteTargetName").innerText = "ဖျက်မည့်ဖိုင်: " + fileName;
+      document.getElementById("deleteAdminPass").value = "";
+      document.getElementById("deleteStatus").innerText = "";
+      document.getElementById("deleteModal").style.display = "flex";
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById("deleteModal").style.display = "none";
+      document.getElementById("deleteStatus").innerText = "";
+    }
+
+    async function confirmDeleteFile() {
+      const pass = document.getElementById("deleteAdminPass").value;
+      const statusEl = document.getElementById("deleteStatus");
+      const btn = document.getElementById("confirmDeleteBtn");
+
+      if (!pass || !pendingDeleteId) {
+        statusEl.style.color = "#f87171";
+        statusEl.innerText = "Admin Password ထည့်ပါ။";
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.style.color = "#5eead4";
+      statusEl.innerText = "ဖျက်နေပါသည်...";
+
       try {
         const res = await fetch(GAS_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
+            action: "delete",
             password: pass,
-            name: file.name,
-            mimeType: file.type,
-            base64: base64
+            fileId: pendingDeleteId
           })
         });
         const data = await res.json();
         if (data.status === "success") {
-          status.style.color = "#4ade80";
-          status.innerText = data.message;
-          fileInput.value = "";
-          loadFiles();
+          statusEl.style.color = "#4ade80";
+          statusEl.innerText = data.message;
+          await loadFiles();
+          setTimeout(closeDeleteModal, 700);
         } else {
-          status.style.color = "#f87171";
-          status.innerText = data.message;
+          statusEl.style.color = "#f87171";
+          statusEl.innerText = data.message;
         }
       } catch (e) {
-        status.style.color = "#f87171";
-        status.innerText = "Upload မအောင်မြင်ပါ။ (ဖိုင်ဆိုဒ် ကြီးလွန်းတာ သို့မဟုတ် GAS URL မှားတာ ဖြစ်နိုင်ပါတယ်)";
+        statusEl.style.color = "#f87171";
+        statusEl.innerText = "ဖျက်မရပါ။ ထပ်စမ်းကြည့်ပါ။";
       } finally {
         btn.disabled = false;
       }
-    };
-    reader.readAsDataURL(file);
-  }
+    }
 
-  checkAdminParam();
-  loadFiles();
-</script>
+    // Init
+    checkAdminFlag();
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      showHubAfterUnlock();
+    }
+  </script>
 </body>
 </html>
+
+စမ်းကြည့်ပြီး ဒီ Layout နဲ့ User Password တောင်းတဲ့စနစ်က ကိုယ်လိုချင်တဲ့ပုံစံ ကိုက်ညီရဲ့လား ပြောပြပေးပါဦး[cite: 6]။
