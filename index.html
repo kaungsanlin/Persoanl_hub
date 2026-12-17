@@ -109,7 +109,7 @@
       margin-top: 8px;
     }
 
-    /* Main Hub (Hidden until unlocked) */
+    /* Main Hub */
     #hubApp {
       display: none;
     }
@@ -439,6 +439,7 @@
       align-items: center;
       justify-content: center;
       font-size: 2.3rem;
+      cursor: pointer;
     }
 
     .file-body {
@@ -490,7 +491,7 @@
       position: fixed;
       inset: 0;
       z-index: 120;
-      background: rgba(3, 7, 15, 0.78);
+      background: rgba(3, 7, 15, 0.82);
       backdrop-filter: blur(6px);
       align-items: center;
       justify-content: center;
@@ -504,6 +505,53 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
+    }
+
+    .player-modal {
+      width: 100%;
+      max-width: 720px;
+      background: #132036;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .player-title {
+      font-size: 1rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .video-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #060b14;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 12px;
+    }
+
+    .video-box video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #060b14;
+    }
+
+    .player-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
     }
 
     .modal h2 {
@@ -555,7 +603,7 @@
     <div class="gate-card">
       <div class="gate-badge">Private Hub Access</div>
       <h2>MY DIGITAL HUB</h2>
-      <p>Password ထည့်ရန်</p>
+      <p>Password ထည့်ပါ</p>
       <input type="password" id="gatePasswordInput" class="gate-input" placeholder="Password ရိုက်ထည့်ပါ" onkeydown="if(event.key==='Enter') unlockHub()">
       <button class="btn btn-teal" style="width:100%;" onclick="unlockHub()">ဝင်ရောက်မည်</button>
       <div id="gateError"></div>
@@ -587,10 +635,10 @@
     </header>
 
     <main class="container">
-      <!-- Hero Section matching reference layout -->
+      <!-- Hero Section -->
       <section class="hero">
         <h1>WELCOME TO MY DIGITAL SPACE</h1>
-        <p>A personal hub for photos, videos, mobile & web apps, and useful files with instant access and downloads.</p>
+        <p>A personal hub for photos, videos, mobile &amp; web apps, and useful files with instant access and downloads.</p>
         <div class="hero-cta">
           <button class="btn btn-teal" onclick="openCategory('photo')">Explore Work</button>
           <button class="btn btn-ghost" onclick="openCategory('app')">View App Store</button>
@@ -628,7 +676,7 @@
           <div class="mini-grid" id="preview-video"></div>
           <div class="section-foot">
             <span id="count-video">0 files</span>
-            <button class="link-action" onclick="openCategory('video')">Watch & Download →</button>
+            <button class="link-action" onclick="openCategory('video')">Watch &amp; Download →</button>
           </div>
         </div>
 
@@ -644,7 +692,7 @@
           <div class="mini-grid" id="preview-app"></div>
           <div class="section-foot">
             <span id="count-app">0 files</span>
-            <button class="link-action" onclick="openCategory('app')">Download & Try →</button>
+            <button class="link-action" onclick="openCategory('app')">Download &amp; Try →</button>
           </div>
         </div>
 
@@ -674,6 +722,26 @@
         <div id="categoryContent"></div>
       </section>
     </main>
+  </div>
+
+  <!-- Built-in Video Player Modal -->
+  <div class="modal-bg" id="videoPlayerModal" onclick="if(event.target===this) closeVideoPlayer()">
+    <div class="player-modal">
+      <div class="player-head">
+        <div class="player-title" id="playerTitle">Video Player</div>
+        <button class="btn btn-ghost" onclick="closeVideoPlayer()">✕ ပိတ်မည်</button>
+      </div>
+      <div class="video-box">
+        <video id="hubVideoElement" controls playsinline preload="metadata"></video>
+      </div>
+      <div class="player-note">
+        ဗီဒီယို ဖွင့်မရသေးပါက Google Drive ဘက်က playback processing လုပ်နေဆဲ ဖြစ်နိုင်ပါသည်[span_4](start_span)[span_4](end_span)။ <b>Download</b> နှိပ်ပြီး ချက်ချင်း ဆွဲကြည့်နိုင်သလို Drive ထဲတွင်လည်း ဖွင့်ကြည့်နိုင်ပါသည်[span_5](start_span)[span_5](end_span)။
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a id="playerDownloadBtn" href="#" class="btn btn-teal">Download</a>
+        <a id="playerDriveBtn" href="#" target="_blank" class="btn btn-ghost">Google Drive တွင် ဖွင့်မည်</a>
+      </div>
+    </div>
   </div>
 
   <!-- Admin Multi-Upload Modal -->
@@ -715,7 +783,7 @@
   </div>
 
   <script>
-    // 1) Link ဖွင့်ချင်း User တွေဆီက တောင်းမယ့် Password (ကိုယ်ကြိုက်တဲ့ password ပြောင်းပါ)
+    // 1) Link ဖွင့်ချင်း User တွေဆီက တောင်းမယ့် Password
     const USER_ACCESS_PASSWORD = "3624";
 
     // 2) Google Apps Script Web App URL
@@ -755,6 +823,7 @@
     }
 
     function lockHub() {
+      closeVideoPlayer();
       sessionStorage.removeItem(SESSION_KEY);
       document.getElementById("hubApp").style.display = "none";
       document.getElementById("gatePasswordInput").value = "";
@@ -834,18 +903,50 @@
           return;
         }
 
-        gridEl.innerHTML = slots.map(item => {
+        gridEl.innerHTML = slots.map((item, idx) => {
           const thumbHtml = cat === "photo"
             ? `<img class="mini-thumb" src="${item.thumbUrl}" alt="${item.name}" loading="lazy">`
             : `<div class="mini-thumb">${CATEGORY_META[cat].icon}</div>`;
+          const clickAction = cat === "video"
+            ? `openVideoPlayerByIndex(${idx})`
+            : `openCategory('${cat}')`;
           return `
-            <div class="mini-tile" onclick="openCategory('${cat}')">
+            <div class="mini-tile" onclick="${clickAction}">
               ${thumbHtml}
               <div class="mini-label">${item.name}</div>
             </div>
           `;
         }).join("");
       });
+    }
+
+    function openVideoPlayerByIndex(index) {
+      const videoItem = (allData.video || [])[index];
+      if (!videoItem) return;
+      openVideoPlayer(videoItem.name, videoItem.downloadUrl, videoItem.viewUrl);
+    }
+
+    function openVideoPlayer(name, streamOrDownloadUrl, viewUrl) {
+      const modal = document.getElementById("videoPlayerModal");
+      const videoEl = document.getElementById("hubVideoElement");
+      document.getElementById("playerTitle").innerText = name;
+      document.getElementById("playerDownloadBtn").href = streamOrDownloadUrl;
+      document.getElementById("playerDriveBtn").href = viewUrl;
+
+      videoEl.pause();
+      videoEl.src = streamOrDownloadUrl;
+      videoEl.load();
+      modal.style.display = "flex";
+    }
+
+    function closeVideoPlayer() {
+      const videoEl = document.getElementById("hubVideoElement");
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.load();
+      }
+      document.getElementById("videoPlayerModal").style.display = "none";
     }
 
     function renderCategoryList(cat) {
@@ -857,15 +958,19 @@
         return;
       }
 
-      container.innerHTML = `<div class="files-grid">` + items.map(item => {
+      container.innerHTML = `<div class="files-grid">` + items.map((item, idx) => {
         const thumbHtml = cat === "photo"
           ? `<img class="file-thumb" src="${item.thumbUrl}" alt="${item.name}" loading="lazy">`
-          : `<div class="file-thumb">${CATEGORY_META[cat].icon}</div>`;
+          : `<div class="file-thumb" ${cat === "video" ? `onclick="openVideoPlayerByIndex(${idx})"` : ""}>${CATEGORY_META[cat].icon}</div>`;
 
         const safeName = encodeURIComponent(item.name);
         const delBtn = isAdmin
           ? `<button class="btn btn-danger" onclick="openDeleteModal('${item.id}', decodeURIComponent('${safeName}'))">ဖျက်မည်</button>`
           : "";
+
+        const viewActionBtn = cat === "video"
+          ? `<button class="btn btn-ghost" onclick="openVideoPlayerByIndex(${idx})">ဖွင့်ကြည့်မည်</button>`
+          : `<a href="${item.viewUrl}" target="_blank" class="btn btn-ghost">ကြည့်မည်</a>`;
 
         return `
           <div class="file-card">
@@ -876,7 +981,7 @@
                 <div class="file-meta">${item.size || ""}</div>
               </div>
               <div class="file-actions">
-                <a href="${item.viewUrl}" target="_blank" class="btn btn-ghost">ကြည့်မည်</a>
+                ${viewActionBtn}
                 <a href="${item.downloadUrl}" class="btn btn-teal">Download</a>
                 ${delBtn}
               </div>
@@ -1052,5 +1157,3 @@
   </script>
 </body>
 </html>
-
-စမ်းကြည့်ပြီး ဒီ Layout နဲ့ User Password တောင်းတဲ့စနစ်က ကိုယ်လိုချင်တဲ့ပုံစံ ကိုက်ညီရဲ့လား ပြောပြပေးပါဦး[cite: 6]။
