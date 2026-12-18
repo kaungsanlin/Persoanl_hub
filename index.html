@@ -437,6 +437,16 @@
       cursor: pointer;
     }
 
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      background: #131f35;
+    }
+
     .file-body {
       padding: 12px;
       flex: 1;
@@ -503,11 +513,12 @@
 
     .player-modal {
       width: 100%;
-      max-width: 720px;
-      background: #132036;
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      max-width: 820px;
+      background: rgba(15, 25, 44, 0.96);
+      border: 1px solid rgba(94, 234, 212, 0.22);
+      border-radius: 18px;
       padding: 20px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
     }
 
     .player-head {
@@ -527,10 +538,10 @@
     .video-box {
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #060b14;
-      border-radius: 12px;
+      background: #040811;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       margin-bottom: 12px;
     }
 
@@ -589,7 +600,7 @@
     <div class="gate-card">
       <div class="gate-badge">Private Hub Access</div>
       <h2>MY DIGITAL HUB</h2>
-      <p>ဆက်လက်ကြည့်ရှုရန် User Password ထည့်သွင်းပါ။</p>
+      <p></p>
       <input type="password" id="gatePasswordInput" class="gate-input" placeholder="Password ရိုက်ထည့်ပါ" onkeydown="if(event.key==='Enter') unlockHub()">
       <button class="btn btn-teal" style="width:100%;" onclick="unlockHub()">ဝင်ရောက်မည်</button>
       <div id="gateError"></div>
@@ -622,7 +633,7 @@
     <main class="container">
       <section class="hero">
         <h1>WELCOME TO MY DIGITAL SPACE</h1>
-        <p>A personal hub for photos, videos, mobile & web apps, and useful files with instant access and downloads.</p>
+        <p>A personal hub for photos, videos, mobile &amp; web apps, and useful files with instant access and downloads.</p>
         <div class="hero-cta">
           <button class="btn btn-teal" onclick="openCategory('photo')">Explore Work</button>
           <button class="btn btn-ghost" onclick="openCategory('app')">View App Store</button>
@@ -657,7 +668,7 @@
           <div class="mini-grid" id="preview-video"></div>
           <div class="section-foot">
             <span id="count-video">0 files</span>
-            <button class="link-action" onclick="openCategory('video')">Watch & Download →</button>
+            <button class="link-action" onclick="openCategory('video')">Watch &amp; Download →</button>
           </div>
         </div>
 
@@ -672,7 +683,7 @@
           <div class="mini-grid" id="preview-app"></div>
           <div class="section-foot">
             <span id="count-app">0 files</span>
-            <button class="link-action" onclick="openCategory('app')">Download & Try →</button>
+            <button class="link-action" onclick="openCategory('app')">Download &amp; Try →</button>
           </div>
         </div>
 
@@ -710,10 +721,10 @@
         <button class="btn btn-ghost" onclick="closeVideoPlayer()">✕ ပိတ်မည်</button>
       </div>
       <div class="video-box">
-        <iframe id="hubVideoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0;display:block;background:#060b14;"></iframe>
+        <iframe id="hubVideoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0;display:block;background:#040811;"></iframe>
       </div>
       <div class="player-note">
-        Google Drive ဘက်က ဗီဒီယိုကို process လုပ်နေဆဲဆိုရင် ခဏစောင့်ပြီးမှ ပြန်ဖွင့်ပါ[cite: 8]။ ချက်ချင်းကြည့်လိုပါက <b>Download</b> နှိပ်ပြီး ဖုန်း/ကွန်ပျူတာထဲ ဆွဲကြည့်နိုင်ပါသည်[cite: 8]။
+        Google Drive ဘက်က ဗီဒီယိုကို process လုပ်နေဆဲဆိုရင် ခဏစောင့်ပြီးမှ ပြန်ဖွင့်ပါ။ ချက်ချင်းကြည့်လိုပါက <b>Download</b> နှိပ်ပြီး ဖုန်း/ကွန်ပျူတာထဲ ဆွဲကြည့်နိုင်ပါသည်။
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <a id="playerDownloadBtn" href="#" class="btn btn-teal">Download</a>
@@ -860,6 +871,19 @@
       }
     }
 
+    function renderMediaThumb(cat, item, className, extraAttrs = "") {
+      const safeFallback = CATEGORY_META[cat].icon;
+      const fallback = `<div class="${className} thumb-fallback" ${extraAttrs}>${safeFallback}</div>`;
+      if ((cat === "photo" || cat === "video") && item.thumbUrl) {
+        const escapedAttrs = extraAttrs.replace(/"/g, "&quot;");
+        return `
+          <img class="${className}" src="${item.thumbUrl}" alt="${item.name}" loading="lazy" ${extraAttrs}
+            onerror="this.outerHTML='<div class=&quot;${className} thumb-fallback&quot; ${escapedAttrs}>${safeFallback}</div>'">
+        `;
+      }
+      return fallback;
+    }
+
     function renderOverviewPreviews() {
       ["photo", "video", "app", "other"].forEach(cat => {
         const items = allData[cat] || [];
@@ -879,9 +903,7 @@
         }
 
         gridEl.innerHTML = slots.map((item, idx) => {
-          const thumbHtml = cat === "photo"
-            ? `<img class="mini-thumb" src="${item.thumbUrl}" alt="${item.name}" loading="lazy">`
-            : `<div class="mini-thumb">${CATEGORY_META[cat].icon}</div>`;
+          const thumbHtml = renderMediaThumb(cat, item, "mini-thumb");
           const clickAction = cat === "video"
             ? `openVideoPlayerByIndex(${idx})`
             : `openCategory('${cat}')`;
@@ -940,9 +962,8 @@
       }
 
       container.innerHTML = `<div class="files-grid">` + items.map((item, idx) => {
-        const thumbHtml = cat === "photo"
-          ? `<img class="file-thumb" src="${item.thumbUrl}" alt="${item.name}" loading="lazy">`
-          : `<div class="file-thumb" ${cat === "video" ? `onclick="openVideoPlayerByIndex(${idx})"` : ""}>${CATEGORY_META[cat].icon}</div>`;
+        const extraClick = cat === "video" ? `onclick="openVideoPlayerByIndex(${idx})"` : "";
+        const thumbHtml = renderMediaThumb(cat, item, "file-thumb", extraClick);
 
         const safeName = encodeURIComponent(item.name);
         const delBtn = isAdmin
